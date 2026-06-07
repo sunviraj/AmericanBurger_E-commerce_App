@@ -1,0 +1,41 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "americanburger-82821",
+          "appId": "1:854711836346:android:ef6d1c9ba5ddc01e006c83",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "americanburger-82821",
+          "configurations": {
+            "android": "1:854711836346:android:ef6d1c9ba5ddc01e006c83",
+            "ios": "1:854711836346:ios:4ea1fe0d1817de56006c83",
+            "macos": "1:854711836346:ios:4ea1fe0d1817de56006c83",
+            "web": "1:854711836346:web:24dbb136843e07cb006c83",
+            "windows": "1:854711836346:web:ce442456f626f3fb006c83"
+          }
+        }
+      }
+    }
+  }
+}

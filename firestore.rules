@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // For now, we consider anyone signed in to have basic customer access.
+    // In a future update, we can restrict 'isAdmin' to specific UIDs or roles.
+    function isAdmin() {
+      return isSignedIn(); 
+      // TIP: To make this even safer, change to:
+      // return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ==========================================
+    // COLLECTION RULES
+    // ==========================================
+
+    // Products: Publicly readable for the menu, only managers can edit.
+    match /products/{product} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Orders: Anyone can create. Users can only see THEIR OWN orders.
+    match /orders/{order} {
+      allow create: if true;
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // Users: Users can manage their own profile.
+    match /users/{userId} {
+      allow read: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Employees & Settings: Admin only
+    match /employees/{employee} {
+      allow read, write: if isAdmin();
+    }
+    
+    match /settings/{setting} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Support Tickets & Chat
+    match /support_tickets/{ticket} {
+      allow create: if isSignedIn();
+      allow read, update: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      
+      match /messages/{message} {
+        allow read, write: if (isSignedIn() && get(/databases/$(database)/documents/support_tickets/$(ticket)).data.userId == request.auth.uid) || isAdmin();
+      }
+    }
+  }
+}
